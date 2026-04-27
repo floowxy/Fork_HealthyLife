@@ -1,0 +1,505 @@
+diff --git a/index.html b/index.html
+index 2a78c01..728bd83 100644
+--- a/index.html
++++ b/index.html
+@@ -16,7 +16,7 @@
+ <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="style.css">
+ </head>
+-<body>
++<body data-wa-number="51999999999">
+ 
+ <!-- ═══════ SVG SYMBOL DEFINITIONS ═══════ -->
+ <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+@@ -104,6 +104,10 @@
+             src="assets/frutos-secos.jpeg"
+             alt="Los seis frutos secos Healthy Life — seleccionados a mano en Lima"/>
+         </div>
++        <div class="hero-badge" aria-hidden="true">
++          <span>⚡</span>
++          Entrega express en Lima
++        </div>
+       </div>
+ 
+     </div>
+@@ -170,7 +174,7 @@
+   <div class="container">
+     <div class="mixes-editorial">
+       <div class="mixes-poster">
+-        <img src="assets/mixes.jpeg" alt="Catálogo de mixes Healthy Life"/>
++        <img src="assets/mixes.jpeg" alt="Catálogo de mixes Healthy Life" loading="lazy" decoding="async"/>
+       </div>
+       <div class="mixes-content">
+         <div class="section-head mixes-section-head">
+@@ -356,7 +360,7 @@
+         <p>Elige tus favoritos, define el tamaño y envíanos tu pedido por WhatsApp. Así de simple.</p>
+       </div>
+       <div class="config-poster">
+-        <img src="assets/match-saludable.jpeg" alt="Opciones del configurador — Healthy Life"/>
++        <img src="assets/match-saludable.jpeg" alt="Opciones del configurador — Healthy Life" loading="lazy" decoding="async"/>
+       </div>
+     </div>
+ 
+@@ -508,7 +512,7 @@
+     <!-- Editorial intro with logo -->
+     <div class="about-hero">
+       <div class="about-hero-logo">
+-        <img src="assets/logo.jpeg" alt="Healthy Life Organic"/>
++        <img src="assets/logo.jpeg" alt="Healthy Life Organic" loading="lazy" decoding="async"/>
+       </div>
+       <div class="about-hero-copy">
+         <span class="eyebrow">sobre nosotros</span>
+diff --git a/main.js b/main.js
+index a6154ab..4f0ed8e 100644
+--- a/main.js
++++ b/main.js
+@@ -4,13 +4,18 @@
+   // ═══════ CONFIGURATION ═══════
+   // Centralizes all magic numbers and settings in one place
+   const CONFIG = {
+-    waNumber: '51XXXXXXXXX',   // TODO: reemplazar con número real
++    waNumber: document.body.dataset.waNumber || '',
+     maxItemQty: 9,
+     navScrollThreshold: 100,
+     navHeight: 70,
+     parallaxFactor: 0.15,
+     reveal: { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+     counterThreshold: 0.5,
++    selectableCardSelectors: [
++      '.size-card',
++      '.duo-row.fruto-chip',
++      '.healthy-row.fruto-chip',
++    ],
+   };
+ 
+   // ═══════ PRODUCT DATA — single source of truth ═══════
+@@ -53,11 +58,13 @@
+     if (cart.has(name)) {
+       cart.delete(name);
+       el.classList.remove('on');
++      el.setAttribute('aria-pressed', 'false');
+       const qtyEl = $('.qty-val', el);
+       if (qtyEl) qtyEl.textContent = '1';
+     } else {
+       cart.set(name, { name, price, qty: 1 });
+       el.classList.add('on');
++      el.setAttribute('aria-pressed', 'true');
+     }
+     updateCart();
+   }
+@@ -75,6 +82,10 @@
+       alert('Selecciona al menos un producto para enviar tu pedido.');
+       return;
+     }
++    if (!/^\d{9,15}$/.test(CONFIG.waNumber)) {
++      alert('No se configuró correctamente el número de WhatsApp.');
++      return;
++    }
+     const { items, total } = getCartTotals();
+     const lines = items.map(i => {
+       const qty = i.qty || 1;
+@@ -98,6 +109,7 @@
+     grid.innerHTML = PRODUCTS.map(p => `
+       <div class="fruto-chip" role="button" tabindex="0"
+            data-name="${p.name}" data-price="${p.price50}"
++           aria-pressed="false"
+            aria-label="${p.name} — S/ ${p.price50.toFixed(2)} por 50 gr">
+         <div class="chip-dot" style="background-image:url('${p.img}')"></div>
+         <div class="chip-info">
+@@ -110,51 +122,53 @@
+           <button class="qty-btn" data-action="plus" aria-label="Aumentar cantidad de ${p.name}">+</button>
+         </div>
+       </div>`).join('');
++    const ensureSelected = (el) => {
++      const name = el.dataset.name;
++      const price = parseFloat(el.dataset.price);
++      if (!name || isNaN(price)) return null;
++      if (!cart.has(name)) {
++        cart.set(name, { name, price, qty: 1 });
++        el.classList.add('on');
++        el.setAttribute('aria-pressed', 'true');
++      }
++      return cart.get(name);
++    };
++
++    grid.addEventListener('click', (e) => {
++      const chip = e.target.closest('.fruto-chip');
++      if (!chip) return;
++      const qtyBtn = e.target.closest('.qty-btn');
++      if (!qtyBtn) {
++        toggleCartItem(chip);
++        return;
++      }
+ 
+-    $$('.fruto-chip', grid).forEach(el => {
+-      // Toggle selection (click or keyboard)
+-      const handleToggle = (e) => {
+-        if (e.target.closest('.qty-btn')) return;
+-        toggleCartItem(el);
+-      };
+-
+-      el.addEventListener('click', handleToggle);
+-      el.addEventListener('keydown', (e) => {
+-        if (e.key === 'Enter' || e.key === ' ') {
+-          e.preventDefault();
+-          handleToggle(e);
++      e.stopPropagation();
++      const item = ensureSelected(chip);
++      if (!item) return;
++      if (qtyBtn.dataset.action === 'plus') {
++        item.qty = Math.min(item.qty + 1, CONFIG.maxItemQty);
++      } else {
++        item.qty -= 1;
++        if (item.qty <= 0) {
++          cart.delete(item.name);
++          chip.classList.remove('on');
++          chip.setAttribute('aria-pressed', 'false');
++          $('.qty-val', chip).textContent = '1';
++          updateCart();
++          return;
+         }
+-      });
++      }
++      $('.qty-val', chip).textContent = item.qty;
++      updateCart();
++    });
+ 
+-      // Quantity buttons
+-      $$('.qty-btn', el).forEach(btn => {
+-        btn.addEventListener('click', (e) => {
+-          e.stopPropagation();
+-          const name = el.dataset.name;
+-          const price = parseFloat(el.dataset.price);
+-          if (isNaN(price)) return;
+-
+-          if (!cart.has(name)) {
+-            cart.set(name, { name, price, qty: 1 });
+-            el.classList.add('on');
+-          }
+-          const item = cart.get(name);
+-          if (btn.dataset.action === 'plus') {
+-            item.qty = Math.min(item.qty + 1, CONFIG.maxItemQty);
+-          } else {
+-            item.qty -= 1;
+-            if (item.qty <= 0) {
+-              cart.delete(name);
+-              el.classList.remove('on');
+-              $('.qty-val', el).textContent = '1';
+-              updateCart();
+-              return;
+-            }
+-          }
+-          $('.qty-val', el).textContent = item.qty;
+-          updateCart();
+-        });
+-      });
++    grid.addEventListener('keydown', (e) => {
++      if (e.key !== 'Enter' && e.key !== ' ') return;
++      const chip = e.target.closest('.fruto-chip');
++      if (!chip || e.target.closest('.qty-btn')) return;
++      e.preventDefault();
++      toggleCartItem(chip);
+     });
+   }
+ 
+@@ -180,6 +194,7 @@
+     $$(selector).forEach(el => {
+       el.setAttribute('role', 'button');
+       el.setAttribute('tabindex', '0');
++      el.setAttribute('aria-pressed', 'false');
+ 
+       el.addEventListener('click', () => toggleCartItem(el));
+       el.addEventListener('keydown', (e) => {
+@@ -195,11 +210,14 @@
+   function initSmoothScroll() {
+     $$('a[href^="#"]').forEach(a => {
+       a.addEventListener('click', (e) => {
+-        const target = $(a.getAttribute('href'));
++        const href = a.getAttribute('href');
++        if (!href || href === '#') return;
++        const target = $(href);
+         if (target) {
+           e.preventDefault();
+           window.scrollTo({ top: target.offsetTop - CONFIG.navHeight, behavior: 'smooth' });
+           $('.nav-links')?.classList.remove('open');
++          $('.mobile-toggle')?.setAttribute('aria-expanded', 'false');
+         }
+       });
+     });
+@@ -223,6 +241,22 @@
+         toggle.focus();
+       }
+     });
++
++    document.addEventListener('click', (e) => {
++      if (!navLinks.classList.contains('open')) return;
++      const clickedInsideNav = navLinks.contains(e.target) || toggle.contains(e.target);
++      if (!clickedInsideNav) {
++        navLinks.classList.remove('open');
++        toggle.setAttribute('aria-expanded', 'false');
++      }
++    });
++
++    window.addEventListener('resize', () => {
++      if (window.innerWidth > 1024 && navLinks.classList.contains('open')) {
++        navLinks.classList.remove('open');
++        toggle.setAttribute('aria-expanded', 'false');
++      }
++    }, { passive: true });
+   }
+ 
+   // ═══════ CART CTA BINDING ═══════
+@@ -356,13 +390,58 @@
+     videos.forEach(v => observer.observe(v));
+   }
+ 
++  function initVideoPlaybackManager() {
++    const videos = $$('video');
++    if (!videos.length) return;
++    const observer = new IntersectionObserver((entries) => {
++      entries.forEach((entry) => {
++        const video = entry.target;
++        if (entry.isIntersecting) {
++          video.play().catch(() => {});
++        } else {
++          video.pause();
++        }
++      });
++    }, { threshold: 0.35 });
++    videos.forEach((video) => observer.observe(video));
++  }
++
++  function initActiveNavLinks() {
++    const sections = $$('section[id], footer[id]');
++    const links = $$('.nav-links a[href^="#"]');
++    if (!sections.length || !links.length) return;
++
++    const idToLink = new Map();
++    links.forEach((link) => {
++      const href = link.getAttribute('href');
++      if (!href || href === '#') return;
++      idToLink.set(href.slice(1), link);
++    });
++
++    const observer = new IntersectionObserver((entries) => {
++      const visible = entries
++        .filter((entry) => entry.isIntersecting)
++        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
++      if (!visible) return;
++      const activeId = visible.target.id;
++      links.forEach((link) => {
++        const isActive = link.getAttribute('href') === `#${activeId}`;
++        link.classList.toggle('is-active', isActive);
++        if (isActive) link.setAttribute('aria-current', 'page');
++        else link.removeAttribute('aria-current');
++      });
++    }, { rootMargin: '-45% 0px -45% 0px', threshold: [0.2, 0.6] });
++
++    sections.forEach((section) => {
++      if (idToLink.has(section.id)) observer.observe(section);
++    });
++  }
++
+   // ═══════ INITIALIZE EVERYTHING ═══════
+   renderFavGrid();
+   renderFrutos();
+ 
+-  initToggleListeners('.size-card');
+-  initToggleListeners('.duo-row.fruto-chip');
+-  initToggleListeners('.healthy-row.fruto-chip');
++  CONFIG.selectableCardSelectors.forEach(initToggleListeners);
+ 
+   initSmoothScroll();
+   initMobileMenu();
+@@ -372,4 +451,6 @@
+   initNavScroll();
+   initParallax();
+   initLazyVideos();
++  initVideoPlaybackManager();
++  initActiveNavLinks();
+ })();
+diff --git a/style.css b/style.css
+index cfd5d6e..c867c45 100644
+--- a/style.css
++++ b/style.css
+@@ -54,6 +54,7 @@
+ *,*::before,*::after{box-sizing:border-box}
+ html,body{margin:0;padding:0}
+ html{scroll-behavior:smooth}
++section[id], footer[id]{scroll-margin-top:90px}
+ body{
+   font-family:'Inter', system-ui, sans-serif;
+   color:var(--ink);
+@@ -64,6 +65,10 @@ body{
+ }
+ ::selection{background:var(--olive); color:#fdf7e4}
+ img{max-width:100%; display:block}
++a:focus-visible, button:focus-visible{
++  outline:2px solid var(--gold-soft);
++  outline-offset:3px;
++}
+ 
+ /* ═══════ ANIMATED BG MESH ═══════ */
+ .paper-bg{
+@@ -211,6 +216,7 @@ p{margin:0; text-wrap:pretty}
+   transition:color .3s;
+ }
+ .nav-links a:hover{color:var(--gold-soft)}
++.nav-links a.is-active{color:var(--gold-soft)}
+ .nav-links a::after{
+   content:""; position:absolute; left:0; right:0; bottom:0;
+   height:2px; background:linear-gradient(90deg, var(--olive), var(--gold-soft));
+@@ -220,6 +226,7 @@ p{margin:0; text-wrap:pretty}
+   border-radius:2px;
+ }
+ .nav-links a:hover::after{transform:scaleX(1)}
++.nav-links a.is-active::after{transform:scaleX(1)}
+ 
+ /* ═══════ BUTTONS ═══════ */
+ .btn{
+@@ -361,6 +368,27 @@ p{margin:0; text-wrap:pretty}
+   max-width:560px;
+   margin:0 auto;
+ }
++.hero-badge{
++  position:absolute;
++  right:-2%;
++  bottom:2%;
++  z-index:3;
++  display:inline-flex;
++  align-items:center;
++  gap:10px;
++  padding:10px 14px;
++  border-radius:999px;
++  border:1px solid rgba(200,168,78,.3);
++  background:rgba(10,15,10,.78);
++  color:var(--cream);
++  font-size:12px;
++  letter-spacing:.08em;
++  text-transform:uppercase;
++  font-weight:700;
++  backdrop-filter:blur(8px);
++  box-shadow:var(--shadow-md), 0 0 20px rgba(200,168,78,.2);
++}
++.hero-badge span{font-size:14px}
+ .hero-video-card{
+   position:absolute;
+   inset:4% 8% 8% 4%;
+@@ -518,7 +546,7 @@ section{padding:112px 0; position:relative}
+   display:flex; flex-direction:column;
+   position:relative;
+   overflow:hidden;
+-  transition:transform .4s var(--ease-out-soft), box-shadow .4s var(--ease-out-soft), border-color .4s;
++  transition:transform .4s var(--ease-out-soft), box-shadow .4s var(--ease-out-soft), border-color .4s, background .4s var(--ease-out-soft);
+   backdrop-filter:blur(10px);
+ }
+ .mix-card::before{
+@@ -530,6 +558,7 @@ section{padding:112px 0; position:relative}
+   transform:translateY(-8px);
+   box-shadow:var(--shadow-inset), var(--shadow-xl), 0 0 40px rgba(106,163,74,.08);
+   border-color:var(--glass-border);
++  background:linear-gradient(165deg, rgba(36,48,40,.92) 0%, rgba(20,28,23,.98) 100%);
+ }
+ .mix-card .mix-num{
+   position:absolute; top:20px; right:22px;
+@@ -832,9 +861,14 @@ section{padding:112px 0; position:relative}
+   position:relative;
+   overflow:hidden;
+   backdrop-filter:blur(8px);
+-  transition:border-color .4s;
++  transition:transform .35s var(--ease-out-soft), box-shadow .35s var(--ease-out-soft), border-color .35s, background .35s;
++}
++.config-card:hover{
++  transform:translateY(-6px);
++  border-color:var(--glass-border);
++  box-shadow:var(--shadow-inset), var(--shadow-lg), 0 0 32px rgba(106,163,74,.08);
++  background:linear-gradient(165deg, rgba(38,51,43,.9) 0%, rgba(20,28,23,.98) 100%);
+ }
+-.config-card:hover{border-color:var(--glass-border)}
+ .config-card::before{
+   content:""; position:absolute; top:-40%; right:-30%;
+   width:80%; height:80%; border-radius:50%;
+@@ -999,6 +1033,7 @@ section{padding:112px 0; position:relative}
+   flex-wrap:wrap;
+   border:1px solid rgba(106,163,74,.15);
+   backdrop-filter:blur(20px);
++  isolation:isolate;
+ }
+ .cart::before{
+   content:""; position:absolute; inset:0;
+@@ -1064,7 +1099,12 @@ section{padding:112px 0; position:relative}
+   transition:transform .4s var(--ease-out-soft), box-shadow .4s var(--ease-out-soft), border-color .4s;
+   backdrop-filter:blur(8px);
+ }
+-.why-card:hover{transform:translateY(-6px); box-shadow:var(--shadow-inset), var(--shadow-lg); border-color:var(--glass-border)}
++.why-card:hover{
++  transform:translateY(-6px);
++  box-shadow:var(--shadow-inset), var(--shadow-lg);
++  border-color:var(--glass-border);
++  background:linear-gradient(165deg, rgba(36,48,40,.88) 0%, rgba(20,28,23,.98) 100%);
++}
+ .why-icon{
+   width:60px;height:60px;
+   border-radius:16px;
+@@ -1197,7 +1237,12 @@ section{padding:112px 0; position:relative}
+   background:radial-gradient(circle at 100% 0%, rgba(200,168,78,.06), transparent 60%);
+   pointer-events:none;
+ }
+-.testi:hover{transform:translateY(-6px); box-shadow:var(--shadow-inset), var(--shadow-xl); border-color:rgba(200,168,78,.2)}
++.testi:hover{
++  transform:translateY(-6px);
++  box-shadow:var(--shadow-inset), var(--shadow-xl);
++  border-color:rgba(200,168,78,.2);
++  background:linear-gradient(165deg, rgba(36,48,40,.88) 0%, rgba(20,28,23,.96) 100%);
++}
+ .testi .quote{
+   font-family:'Fraunces',serif; font-weight:700; font-style:italic;
+   font-size:140px; line-height:0; color:var(--gold-soft);
+@@ -1381,6 +1426,7 @@ section{padding:112px 0; position:relative}
+   .hero{padding:48px 0 0; min-height:auto}
+   .hero-grid{grid-template-columns:1fr; gap:52px}
+   .hero-media{order:-1; max-width:420px}
++  .hero-badge{right:2%; bottom:4%}
+   .hero-values{grid-template-columns:repeat(2,1fr); row-gap:20px}
+   .hero-values .value + .value::before{display:none}
+   section{padding:80px 0}
+@@ -1419,6 +1465,12 @@ section{padding:112px 0; position:relative}
+   .reel-grid{grid-template-columns:1fr}
+   .reel--featured{grid-column:auto}
+   .hero-title{font-size:44px}
++  .hero-badge{
++    position:static;
++    margin:14px auto 0;
++    width:fit-content;
++    font-size:11px;
++  }
+   .config-card{padding:24px}
+   .config-num{font-size:44px}
+   .marquee{padding:18px 0}
+@@ -1427,4 +1479,26 @@ section{padding:112px 0; position:relative}
+   .hero-watermark{display:none}
+   .mixes-poster{max-height:200px}
+   .mixes-poster img{height:200px}
++  .cart{
++    bottom:12px;
++    padding:16px;
++    border-radius:18px;
++    margin-top:32px;
++  }
++  .cart .summary{
++    width:100%;
++    justify-content:space-between;
++    gap:12px;
++  }
++  .cart .summary .count{font-size:22px}
++  .cart .total{font-size:26px}
++  .cart .summary-sep{display:none}
++  .cart .btn{width:100%; justify-content:center}
++  .wa-float{
++    width:54px;
++    height:54px;
++    right:16px;
++    bottom:88px;
++  }
++  .wa-float svg{width:26px;height:26px}
+ }

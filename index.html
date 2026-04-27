@@ -9,7 +9,8 @@
 <meta property="og:site_name"   content="Healthy Life Organic">
 <meta property="og:title"       content="Healthy Life Organic · Frutos Secos">
 <meta property="og:description" content="Frutos secos seleccionados a mano en Lima, Perú. Mixes 100% orgánicos, sin aditivos. Pide por WhatsApp.">
-<meta property="og:image"       content="assets/frutos-secos.jpeg">
+<meta property="og:image"       content="assets/campaign/naturaleza-hero.jpeg">
+<link rel="preload" as="image" href="assets/campaign/brand-flatlay.jpeg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%238e9244'/><text x='50' y='68' font-family='Georgia,serif' font-size='46' font-style='italic' text-anchor='middle' fill='%23f6efd7'>Hl</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +18,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-wa-number="51999999999">
+<div class="site-ambient" aria-hidden="true"></div>
 
 <!-- ═══════ SVG SYMBOL DEFINITIONS ═══════ -->
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -49,13 +51,13 @@
       Pedir por WhatsApp
     </a>
     <button class="mobile-toggle" aria-label="Menú" aria-expanded="false">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
   </div>
 </nav>
 
 <!-- =================== HERO =================== -->
-<section id="inicio" class="hero paper-bg">
+<section id="inicio" class="hero hero-campaign paper-bg">
   <div class="hero-watermark" aria-hidden="true">
     <span>Hl</span>
   </div>
@@ -65,12 +67,12 @@
 
       <!-- Copy -->
       <div class="hero-copy">
-        <span class="eyebrow">100% orgánico · desde Lima, Perú</span>
+        <span class="eyebrow">energía natural para estudiar, moverte y rendir</span>
         <h1 class="hero-title">
-          La energía que necesitas<br/>
-          <span class="display-script">en su estado</span> <em>más puro.</em>
+          Snacks naturales<br/>
+          <span class="display-script">para días</span> <em>con ritmo.</em>
         </h1>
-        <p class="hero-lede">Frutos secos seleccionados a mano, combinados a tu gusto. Un complemento nutritivo para reactivar tu atención y mantenerte en tu mejor forma — sin aditivos, sin complicaciones.</p>
+        <p class="hero-lede">Mixes premium de frutos secos y deshidratados para clases, oficina, deporte o una pausa real. Naturales, prácticos y listos para pedir por WhatsApp.</p>
 
         <div class="hero-cta">
           <a href="#mixes" class="btn btn-primary btn-lg">
@@ -90,22 +92,25 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13h13V6H3zM16 10h4l1 3v3h-5zM7 20a2 2 0 100-4 2 2 0 000 4zM18 20a2 2 0 100-4 2 2 0 000 4z" stroke-linejoin="round" stroke-linecap="round"/></svg>
             <div>
               <b>Envío el mismo día</b>
-              <span>en Lima, sin costo extra</span>
+              <span>ideal para campus, casa u oficina</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Media: editorial video card + floating products -->
+      <!-- Media: editorial campaign deck -->
       <div class="hero-media">
-        <div class="hero-video-card">
+        <div class="hero-video-card tilt-card">
           <img
             class="hero-photo"
-            src="assets/frutos-secos.jpeg"
-            alt="Los seis frutos secos Healthy Life — seleccionados a mano en Lima"/>
+            src="assets/campaign/bowl-premium.jpeg"
+            alt="Bowl premium con frutos secos Healthy Life"/>
+        </div>
+        <div class="hero-mini-shot tilt-card" aria-hidden="true">
+          <img src="assets/campaign/naturaleza-hero.jpeg" alt="">
         </div>
         <div class="hero-badge" aria-hidden="true">
-          <span>⚡</span>
+          <span>100%</span>
           Entrega express en Lima
         </div>
       </div>
@@ -169,12 +174,67 @@
   </div>
 </section>
 
+<!-- =================== CAMPAIGN GALLERY =================== -->
+<section class="campaign-gallery">
+  <div class="container">
+    <div class="campaign-grid">
+      <article class="campaign-copy">
+        <span class="eyebrow">la marca se siente fresca</span>
+        <h2>Pequeños ingredientes, <em>grandes beneficios</em></h2>
+        <p>Una experiencia más limpia, cálida y apetecible: fotos grandes, textura real y mensajes que se leen rápido desde móvil.</p>
+      </article>
+      <figure class="campaign-tile campaign-tile--wide tilt-card">
+        <img src="assets/campaign/beneficios-verdes.jpeg" alt="Beneficios de los frutos secos Healthy Life" loading="lazy" decoding="async">
+      </figure>
+      <figure class="campaign-tile tilt-card">
+        <img src="assets/campaign/naturales-bowl.jpeg" alt="Frutos secos 100% naturales sin ingredientes añadidos" loading="lazy" decoding="async">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- =================== STUDENT ROUTINE =================== -->
+<section class="study-system" aria-labelledby="study-title">
+  <div class="container study-grid">
+    <div class="study-copy">
+      <span class="eyebrow">pensado para rutinas reales</span>
+      <h2 id="study-title">Un snack elegante para <em>llevar en la mochila</em></h2>
+      <p>La compra debe ser simple: eliges un objetivo, eliges cantidad y coordinas por WhatsApp. El sitio ahora prioriza lectura rápida, fotos claras y bloques visuales consistentes para decidir sin perder tiempo.</p>
+      <div class="study-actions">
+        <a href="#mixes" class="btn btn-primary">Ver combos</a>
+        <a href="#configurador" class="btn btn-ghost">Armar mi pack</a>
+      </div>
+    </div>
+
+    <div class="study-panel">
+      <article class="study-card">
+        <span>01</span>
+        <img class="study-card-img" src="assets/img/photo-almendras.png" alt="" loading="lazy" decoding="async">
+        <h3>Antes de clase</h3>
+        <p>Porción ligera con frutos de energía sostenida.</p>
+      </article>
+      <article class="study-card">
+        <span>02</span>
+        <img class="study-card-img" src="assets/img/photo-arandanos.png" alt="" loading="lazy" decoding="async">
+        <h3>Media tarde</h3>
+        <p>Algo dulce natural sin caer en ultraprocesados.</p>
+      </article>
+      <article class="study-card">
+        <span>03</span>
+        <img class="study-card-img" src="assets/campaign/protagonista-nueces.jpeg" alt="" loading="lazy" decoding="async">
+        <h3>Después de entrenar</h3>
+        <p>Proteínas, fibra y grasas buenas en formato práctico.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- =================== MIXES =================== -->
 <section id="mixes" class="mixes">
   <div class="container">
     <div class="mixes-editorial">
-      <div class="mixes-poster">
-        <img src="assets/mixes.jpeg" alt="Catálogo de mixes Healthy Life" loading="lazy" decoding="async"/>
+      <div class="mixes-poster tilt-card">
+        <img src="assets/campaign/brand-flatlay.jpeg" alt="Identidad visual de frutos secos Healthy Life" loading="lazy" decoding="async"/>
       </div>
       <div class="mixes-content">
         <div class="section-head mixes-section-head">
@@ -188,11 +248,8 @@
       <!-- Card 1 — Cerebrito (FEATURED) -->
       <article class="mix-card mix-card--featured">
         <div class="mix-num">01</div>
-        <div class="mix-photo mp--brand">
-          <div class="mp-glow"></div>
-          <img class="mp-img mp-img-a" src="assets/img/p-pecanas.png"  alt="Pecanas"/>
-          <img class="mp-img mp-img-b" src="assets/img/p-almendras.png" alt="Almendras"/>
-          <img class="mp-img mp-img-c" src="assets/img/walnut.svg"      alt="Nueces"/>
+        <div class="mix-photo mix-photo--image">
+          <img src="assets/campaign/mix-cerebrito-card.jpeg" alt="Ficha del mix El Cerebrito con nueces, almendras y pecanas" loading="lazy" decoding="async"/>
         </div>
         <div class="mix-body">
           <span class="smallcaps">mix premium · concentración</span>
@@ -211,11 +268,8 @@
       <!-- Card 2 — A tu medida -->
       <article class="mix-card">
         <div class="mix-num">02</div>
-        <div class="mix-photo mp--cream">
-          <div class="mp-glow"></div>
-          <img class="mp-img mp-img-a" src="assets/img/p-pasas.png"    alt="Pasas rubias"/>
-          <img class="mp-img mp-img-b" src="assets/img/p-arandanos.png" alt="Arándanos"/>
-          <img class="mp-img mp-img-c" src="assets/img/p-almendras.png" alt="Almendras"/>
+        <div class="mix-photo mix-photo--image">
+          <img src="assets/campaign/mix-medida-card.jpeg" alt="Ficha del mix A tu medida" loading="lazy" decoding="async"/>
         </div>
         <div class="mix-body">
           <span class="smallcaps">customizable</span>
@@ -231,12 +285,8 @@
       <!-- Card 3 — Toditito -->
       <article class="mix-card">
         <div class="mix-num">03</div>
-        <div class="mix-photo mp--warm">
-          <div class="mp-glow"></div>
-          <img class="mp-img mp-img-a" src="assets/img/p-mani.png"      alt="Maní"/>
-          <img class="mp-img mp-img-b" src="assets/img/p-pasas.png"     alt="Pasas rubias"/>
-          <img class="mp-img mp-img-c" src="assets/img/p-pecanas.png"   alt="Pecanas"/>
-          <img class="mp-img mp-img-d" src="assets/img/p-arandanos.png" alt="Arándanos"/>
+        <div class="mix-photo mix-photo--image">
+          <img src="assets/campaign/mix-toditito-card.jpeg" alt="Ficha del mix El Toditito para ti" loading="lazy" decoding="async"/>
         </div>
         <div class="mix-body">
           <span class="smallcaps">completo</span>
@@ -252,11 +302,8 @@
       <!-- Card 4 — Chill -->
       <article class="mix-card">
         <div class="mix-num">04</div>
-        <div class="mix-photo mp--berry">
-          <div class="mp-glow"></div>
-          <img class="mp-img mp-img-a" src="assets/img/p-arandanos.png" alt="Arándanos"/>
-          <img class="mp-img mp-img-b" src="assets/img/p-pasas.png"     alt="Pasas rubias"/>
-          <img class="mp-img mp-img-c" src="assets/img/p-mani.png"      alt="Maní"/>
+        <div class="mix-photo mix-photo--image">
+          <img src="assets/campaign/mix-chill-card.jpeg" alt="Ficha del mix El Chill con pasas, arándanos y maní" loading="lazy" decoding="async"/>
         </div>
         <div class="mix-body">
           <span class="smallcaps">relax mode</span>
@@ -359,8 +406,8 @@
         <h2>Arma tu <em>match</em> saludable</h2>
         <p>Elige tus favoritos, define el tamaño y envíanos tu pedido por WhatsApp. Así de simple.</p>
       </div>
-      <div class="config-poster">
-        <img src="assets/match-saludable.jpeg" alt="Opciones del configurador — Healthy Life" loading="lazy" decoding="async"/>
+      <div class="config-poster tilt-card">
+        <img src="assets/campaign/mix-medida-card.jpeg" alt="Opciones del configurador — Healthy Life" loading="lazy" decoding="async"/>
       </div>
     </div>
 

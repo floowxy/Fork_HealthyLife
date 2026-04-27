@@ -20,12 +20,12 @@
 
   // ═══════ PRODUCT DATA — single source of truth ═══════
   const PRODUCTS = [
-    { name: 'Pasas rubias',            price50: 2.50, price100:  5.00, premium: false, img: 'assets/img/p-pasas.png'     },
-    { name: 'Maní',                    price50: 1.00, price100:  2.00, premium: false, img: 'assets/img/p-mani.png'      },
-    { name: 'Arándanos deshidratados', price50: 2.50, price100:  5.00, premium: false, img: 'assets/img/p-arandanos.png' },
-    { name: 'Nueces',                  price50: 4.00, price100:  8.00, premium: true,  img: 'assets/img/walnut.svg'      },
-    { name: 'Pecanas',                 price50: 4.00, price100:  8.00, premium: true,  img: 'assets/img/p-pecanas.png'   },
-    { name: 'Almendras',               price50: 3.50, price100:  7.00, premium: true,  img: 'assets/img/p-almendras.png' },
+    { name: 'Pasas rubias',            price50: 2.50, price100:  5.00, premium: false, img: 'assets/img/p-pasas.png',     photo: 'assets/img/photo-pasas.png'                  },
+    { name: 'Maní',                    price50: 1.00, price100:  2.00, premium: false, img: 'assets/img/p-mani.png',      photo: 'assets/img/photo-mani.png'                   },
+    { name: 'Arándanos deshidratados', price50: 2.50, price100:  5.00, premium: false, img: 'assets/img/p-arandanos.png', photo: 'assets/img/photo-arandanos.png'              },
+    { name: 'Nueces',                  price50: 4.00, price100:  8.00, premium: true,  img: 'assets/img/walnut.svg',      photo: 'assets/campaign/protagonista-nueces.jpeg'    },
+    { name: 'Pecanas',                 price50: 4.00, price100:  8.00, premium: true,  img: 'assets/img/p-pecanas.png',   photo: 'assets/img/photo-pecanas.png'                },
+    { name: 'Almendras',               price50: 3.50, price100:  7.00, premium: true,  img: 'assets/img/p-almendras.png', photo: 'assets/img/photo-almendras.png'              },
   ];
 
   // ═══════ DOM HELPERS ═══════
@@ -179,7 +179,9 @@
 
     grid.innerHTML = PRODUCTS.map(p => `
       <div class="fruto${p.premium ? ' premium' : ''}">
-        <div class="fruto-img" style="background-image:url('${p.img}')"></div>
+        <div class="fruto-img">
+          <img src="${p.photo}" alt="${p.name}" loading="lazy" decoding="async">
+        </div>
         <h4>${p.name}</h4>
         <p class="prices">50 gr · <b>S/ ${p.price50.toFixed(2)}</b><br/>100 gr · <b>S/ ${p.price100.toFixed(2)}</b></p>
       </div>`).join('');
@@ -277,6 +279,8 @@
       '.trust-card', '.about-hero', '.hero-proof',
       '.hero-values', '.social-bar', '.footer-cta',
       '.mixes-poster', '.config-poster', '.about-hero-logo',
+      '.campaign-copy', '.campaign-tile', '.hero-mini-shot',
+      '.study-copy', '.study-card',
     ];
 
     revealSelectors.forEach(sel => {
@@ -299,7 +303,20 @@
       rootMargin: CONFIG.reveal.rootMargin,
     });
 
+    function revealVisibleNow() {
+      $$('.reveal:not(.visible)').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+        if (isVisible) {
+          el.classList.add('visible');
+          observer.unobserve(el);
+        }
+      });
+    }
+
     $$('.reveal').forEach(el => observer.observe(el));
+    revealVisibleNow();
+    window.setTimeout(revealVisibleNow, 80);
   }
 
   // ═══════ ANIMATED COUNTERS ═══════
@@ -406,6 +423,24 @@
     videos.forEach((video) => observer.observe(video));
   }
 
+  function initTiltCards() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    $$('.tilt-card').forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
   function initActiveNavLinks() {
     const sections = $$('section[id], footer[id]');
     const links = $$('.nav-links a[href^="#"]');
@@ -452,5 +487,6 @@
   initParallax();
   initLazyVideos();
   initVideoPlaybackManager();
+  initTiltCards();
   initActiveNavLinks();
 })();
